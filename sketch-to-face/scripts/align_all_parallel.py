@@ -16,46 +16,36 @@ requirements:
 from argparse import ArgumentParser
 import time
 import numpy as np
-import PIL
-import PIL.Image
 import os
-import scipy
-import scipy.ndimage
-import dlib
-import multiprocessing as mp
+import argparse
+import multiprocessing as mp_process
+import time
 import math
+import scipy.ndimage
+from PIL import Image
+import PIL.Image
+import numpy as np
+import face_alignment
 
-from configs.paths_config import model_paths
-SHAPE_PREDICTOR_PATH = model_paths["shape_predictor"]
-
-
-def get_landmark(filepath, predictor):
-	"""get landmark with dlib
+def get_landmark(filepath, fa):
+	"""get landmark with face_alignment
 	:return: np.array shape=(68, 2)
 	"""
-	detector = dlib.get_frontal_face_detector()
-
-	img = dlib.load_rgb_image(filepath)
-	dets = detector(img, 1)
-
-	for k, d in enumerate(dets):
-		shape = predictor(img, d)
-
-	t = list(shape.parts())
-	a = []
-	for tt in t:
-		a.append([tt.x, tt.y])
-	lm = np.array(a)
-	return lm
+	preds = fa.get_landmarks_from_image(filepath)
+	if preds is None or len(preds) == 0:
+		return None
+	return preds[0]
 
 
-def align_face(filepath, predictor):
+def align_face(filepath, fa):
 	"""
 	:param filepath: str
 	:return: PIL Image
 	"""
 
-	lm = get_landmark(filepath, predictor)
+	lm = get_landmark(filepath, fa)
+	if lm is None:
+		raise ValueError("No face detected")
 
 	lm_chin = lm[0: 17]  # left-right
 	lm_eyebrow_left = lm[17: 22]  # left-right
@@ -145,9 +135,12 @@ def chunks(lst, n):
 
 
 def extract_on_paths(file_paths):
-	predictor = dlib.shape_predictor(SHAPE_PREDICTOR_PATH)
-	pid = mp.current_process().name
+	pid = mp_process.current_process().name
 	print('\t{} is starting to extract on #{} images'.format(pid, len(file_paths)))
+	
+	# Initialize face_alignment inside the worker process
+	fa = face_alignment.FaceAlignment(face_alignment.LandmarksType.TWO_D, flip_input=False, device='cpu')
+	
 	tot_count = len(file_paths)
 	count = 0
 	for file_path, res_path in file_paths:
@@ -155,7 +148,7 @@ def extract_on_paths(file_paths):
 		if count % 100 == 0:
 			print('{} done with {}/{}'.format(pid, count, tot_count))
 		try:
-			res = align_face(file_path, predictor)
+			res = align_face(file_path, fa)
 			res = res.convert('RGB')
 			os.makedirs(os.path.dirname(res_path), exist_ok=True)
 			res.save(res_path)
@@ -190,7 +183,7 @@ def run(args):
 
 	file_chunks = list(chunks(file_paths, int(math.ceil(len(file_paths) / args.num_threads))))
 	print(len(file_chunks))
-	pool = mp.Pool(args.num_threads)
+	pool = mp_process.Pool(args.num_threads)
 	print('Running on {} paths\nHere we goooo'.format(len(file_paths)))
 	tic = time.time()
 	pool.map(extract_on_paths, file_chunks)

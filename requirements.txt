@@ -1,0 +1,24 @@
+# FaceAgingGAN Unified Requirements
+
+# Deep Learning
+torch>=2.0.0
+torchvision>=0.15.0
+tensorboard>=2.14.0
+
+# Image Processing & CV
+opencv-python>=4.8.0
+Pillow>=10.0.0
+mediapipe>=0.10.8
+
+# Utilities
+numpy>=1.24.0
+scipy>=1.11.0
+matplotlib>=3.7.0
+tqdm>=4.66.0
+PyYAML>=6.0.1
+gdown>=4.7.1
+
+# API & Backend
+fastapi>=0.103.0
+uvicorn[standard]>=0.23.2
+python-multipart>=0.0.6

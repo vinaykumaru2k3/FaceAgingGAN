@@ -10,7 +10,8 @@ import numpy as np
 from PIL import Image
 import torch
 import torchvision.transforms as transforms
-import dlib
+import torchvision.transforms as transforms
+import face_alignment
 
 sys.path.append(".")
 sys.path.append("..")
@@ -23,7 +24,7 @@ from scripts.align_all_parallel import align_face
 
 class Predictor(BasePredictor):
     def setup(self):
-        self.predictor = dlib.shape_predictor("shape_predictor_68_face_landmarks.dat")
+        self.fa = face_alignment.FaceAlignment(face_alignment.LandmarksType.TWO_D, flip_input=False, device='cpu')
         model_paths = {
             "ffhq_frontalize": "pretrained_models/psp_ffhq_frontalization.pt",
             "celebs_sketch_to_face": "pretrained_models/psp_celebs_sketch_to_face.pt",
@@ -157,7 +158,7 @@ class Predictor(BasePredictor):
         return out_path
 
     def run_alignment(self, image_path):
-        aligned_image = align_face(filepath=image_path, predictor=self.predictor)
+        aligned_image = align_face(filepath=image_path, fa=self.fa)
         print("Aligned image has shape: {}".format(aligned_image.size))
         return aligned_image
 

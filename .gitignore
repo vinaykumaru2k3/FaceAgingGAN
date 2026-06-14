@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+
+# Model weights (large files, download separately)
+HRFAE/logs/
+sketch-to-face/pretrained_models/
+
+# Temp folders
+temp_uploads/
+temp_inputs/
+temp_outputs/
+
+# OS
+.DS_Store
+Thumbs.db
+

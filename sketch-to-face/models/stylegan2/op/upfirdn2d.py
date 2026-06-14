@@ -4,14 +4,7 @@ import torch
 from torch.autograd import Function
 from torch.utils.cpp_extension import load
 
-module_path = os.path.dirname(__file__)
-upfirdn2d_op = load(
-    'upfirdn2d',
-    sources=[
-        os.path.join(module_path, 'upfirdn2d.cpp'),
-        os.path.join(module_path, 'upfirdn2d_kernel.cu'),
-    ],
-)
+import torch.nn.functional as F
 
 
 class UpFirDn2dBackward(Function):
@@ -140,11 +133,10 @@ class UpFirDn2d(Function):
 
 
 def upfirdn2d(input, kernel, up=1, down=1, pad=(0, 0)):
-    out = UpFirDn2d.apply(
-        input, kernel, (up, up), (down, down), (pad[0], pad[1], pad[0], pad[1])
+    out = upfirdn2d_native(
+        input.permute(0, 2, 3, 1), kernel, up, up, down, down, pad[0], pad[1], pad[0], pad[1]
     )
-
-    return out
+    return out.permute(0, 3, 1, 2)
 
 
 def upfirdn2d_native(

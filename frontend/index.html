@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceAgingGAN | Forensic AI Studio</title>
+    <meta name="description" content="AI-powered forensic face analysis: reconstruct realistic portraits from sketches and age-progress any face photo.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="logo">
+                <i data-lucide="scan-face"></i>
+                <span>ForensicAI</span>
+            </div>
+
+            <div class="workflow-label">Forensic Workflow</div>
+            
+            <div class="nav-links">
+                <!-- Step 1: Sketch → Face -->
+                <a href="#" class="active" id="tab-sketch-to-face" data-tab="sketch-to-face">
+                    <div class="step-badge">1</div>
+                    <div class="nav-text">
+                        <span class="nav-title">Sketch to Face</span>
+                        <span class="nav-sub">Generate a realistic portrait from a composite sketch</span>
+                    </div>
+                </a>
+                <!-- Step 2: Age Progression -->
+                <a href="#" id="tab-age-progression" data-tab="age-progression">
+                    <div class="step-badge">2</div>
+                    <div class="nav-text">
+                        <span class="nav-title">Age Progression</span>
+                        <span class="nav-sub">Project a portrait forward or backward in time</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Settings Panel (shown contextually) -->
+            <div class="settings-panel" id="age-settings" style="display: none;">
+                <h3><i data-lucide="sliders-horizontal"></i> Parameters</h3>
+                <div class="slider-group">
+                    <label for="source-age">
+                        <span>Subject's Current Age</span>
+                        <span class="pill" id="source-age-val">25</span>
+                    </label>
+                    <input type="range" id="source-age" min="10" max="80" value="25">
+                </div>
+                <div class="slider-group">
+                    <label for="target-age">
+                        <span>Target Age to Render</span>
+                        <span class="pill" id="target-age-val">65</span>
+                    </label>
+                    <input type="range" id="target-age" min="20" max="70" value="65">
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Header -->
+            <header>
+                <div class="header-content">
+                    <h1 id="mode-title">Step 1 — Sketch to Face</h1>
+                    <p id="mode-desc">Upload a hand-drawn composite sketch to reconstruct a photorealistic portrait.</p>
+                </div>
+                <div class="header-badge" id="header-badge">
+                    <i data-lucide="pen-tool"></i> Sketch Reconstruction
+                </div>
+            </header>
+
+            <div class="split-view">
+                <!-- Input Panel -->
+                <div class="panel input-panel glass-panel">
+                    <div class="panel-header">
+                        <h2>Input</h2>
+                        <button class="btn-ghost" id="clear-btn" style="display: none;">
+                            <i data-lucide="trash-2"></i> Clear
+                        </button>
+                    </div>
+                    <div class="upload-area" id="drop-zone">
+                        <i data-lucide="upload-cloud" class="upload-icon"></i>
+                        <h3>Drag & Drop Image</h3>
+                        <p id="upload-hint">Supports .jpg, .png — sketch or face photo</p>
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                    </div>
+                    <div class="preview-area" id="input-preview-container" style="display: none;">
+                        <img id="input-preview" src="" alt="Input Preview">
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                <div class="divider-col">
+                    <div class="divider-line"></div>
+                    <button class="btn-primary" id="generate-btn" disabled>
+                        <i data-lucide="wand-2"></i>
+                        <span id="generate-label">Generate</span>
+                    </button>
+                    <div class="divider-line"></div>
+                </div>
+
+                <!-- Output Panel -->
+                <div class="panel output-panel glass-panel">
+                    <div class="panel-header">
+                        <h2>AI Result</h2>
+                        <button class="btn-ghost" id="download-btn" style="display: none;" onclick="downloadResult()">
+                            <i data-lucide="download"></i> Save
+                        </button>
+                    </div>
+                    <div class="result-area" id="result-zone">
+                        <div class="empty-state" id="empty-state">
+                            <i data-lucide="image"></i>
+                            <p>Result will appear here</p>
+                        </div>
+                        
+                        <!-- Loading State -->
+                        <div class="loading-state" id="loading-state" style="display: none;">
+                            <div class="pulse-ring"></div>
+                            <div class="spinner"></div>
+                            <p class="loading-text" id="loading-text">Synthesizing features...</p>
+                            <p class="loading-sub">This may take 30–90 seconds on CPU</p>
+                        </div>
+                        
+                        <!-- Result Image -->
+                        <img id="output-preview" src="" alt="Output Result" style="display: none;">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

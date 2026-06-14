@@ -127,7 +127,7 @@ class Mod_Net(nn.Module):
         for i in range(b_s):
             z[i, x[i]]=1
         y = self.fc_mix(z)
-        y = F.sigmoid(y)
+        y = torch.sigmoid(y)
         return y
 
 

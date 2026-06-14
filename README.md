@@ -18,6 +18,17 @@ We present a GAN-powered framework designed to aid forensic investigations by ad
 - Evaluate the system's performance on real-world forensic case scenarios.
 - Explore potential applications beyond traditional forensic investigations.
 
+## Modernization & Architecture (Ongoing)
+
+**Current Status (Branch: `refactor/modernize-and-ui`)**
+
+The project is currently undergoing a massive modernization overhaul to improve maintainability, usability, and architecture. The overarching goals are:
+
+1. **Dependency Modernization:** Migrating from legacy PyTorch 1.x / Python 3.7 to modern PyTorch 2.x and Python 3.10+.
+2. **Unified API:** Wrapping both the HRFAE and Pixel2Style2Pixel models into a single, cohesive backend using FastAPI.
+3. **Rich Web UI:** Building a premium, aesthetic web interface for users to interact with the age-progression and sketch-to-face features seamlessly.
+4. **Comprehensive Documentation:** Moving away from scattered instructions to a centralized `/docs` architecture.
+
 ## Process Flow
 
 <div id="header" align="center">
